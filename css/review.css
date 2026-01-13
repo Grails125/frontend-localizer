@@ -1,0 +1,443 @@
+/* 翻译审核界面样式 */
+
+/* 通用隐藏类 */
+.hidden {
+    display: none !important;
+}
+
+/* 审核section */
+.review-section {
+    margin-top: 20px;
+}
+
+.review-section h3 {
+    margin-bottom: 20px;
+}
+
+/* 控制栏 */
+.review-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+/* 统计信息 */
+.review-stats {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.review-stats span {
+    font-size: 0.9rem;
+}
+
+.review-stats strong {
+    color: var(--success-color);
+    font-size: 1.1rem;
+    margin-left: 5px;
+}
+
+/* 操作按钮组 */
+.review-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.review-search,
+.review-filter {
+    padding: 8px 12px;
+    border: 1px solid var(--glass-border);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--text-light);
+    font-size: 0.9rem;
+    transition: all 0.3s ease;
+}
+
+.review-search {
+    width: 250px;
+    min-width: 200px;
+}
+
+.review-search::placeholder {
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.review-search:focus,
+.review-filter:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    background: rgba(255, 255, 255, 0.15);
+}
+
+.review-filter {
+    cursor: pointer;
+}
+
+/* 翻译表格容器 */
+.translation-table-container {
+    max-height: 500px;
+    overflow-y: auto;
+    margin-bottom: 20px;
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid var(--glass-border);
+}
+
+/* 滚动条样式 */
+.translation-table-container::-webkit-scrollbar {
+    width: 8px;
+}
+
+.translation-table-container::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 4px;
+}
+
+.translation-table-container::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 4px;
+}
+
+.translation-table-container::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.5);
+}
+
+/* 翻译表格 */
+.translation-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.translation-table thead {
+    position: sticky;
+    top: 0;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    z-index: 10;
+}
+
+.translation-table th {
+    padding: 12px;
+    text-align: left;
+    font-weight: 600;
+    border-bottom: 2px solid var(--glass-border);
+    white-space: nowrap;
+}
+
+.translation-table td {
+    padding: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.translation-table tbody tr {
+    transition: background 0.2s ease;
+}
+
+.translation-table tbody tr:hover {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+/* 翻译输入框 */
+.translation-input {
+    width: 100%;
+    padding: 6px 10px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid var(--glass-border);
+    border-radius: 4px;
+    color: var(--text-light);
+    font-size: 0.9rem;
+    transition: all 0.3s ease;
+}
+
+.translation-input:focus {
+    outline: none;
+    border-color: var(--success-color);
+    background: rgba(255, 255, 255, 0.15);
+}
+
+.translation-input.empty {
+    border-color: var(--danger-color);
+    background: rgba(239, 68, 68, 0.1);
+}
+
+.translation-input.edited {
+    border-color: #f59e0b;
+    background: rgba(245, 158, 11, 0.1);
+}
+
+/* 编辑按钮 */
+.edit-btn {
+    padding: 4px 12px;
+    background: var(--primary-color);
+    border: none;
+    border-radius: 4px;
+    color: white;
+    cursor: pointer;
+    font-size: 0.85rem;
+    transition: all 0.3s ease;
+}
+
+.edit-btn:hover {
+    background: var(--primary-dark);
+    transform: translateY(-1px);
+}
+
+/* 状态标签 */
+.status-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.status-translated {
+    background: rgba(16, 185, 129, 0.3);
+    color: #10b981;
+    border: 1px solid rgba(16, 185, 129, 0.5);
+}
+
+.status-untranslated {
+    background: rgba(239, 68, 68, 0.3);
+    color: #ef4444;
+    border: 1px solid rgba(239, 68, 68, 0.5);
+}
+
+.status-edited {
+    background: rgba(245, 158, 11, 0.3);
+    color: #f59e0b;
+    border: 1px solid rgba(245, 158, 11, 0.5);
+}
+
+/* 底部操作按钮 */
+.review-bottom-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    margin-top: 20px;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+    .review-controls {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .review-stats {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .review-actions {
+        flex-direction: column;
+    }
+
+    .review-search {
+        width: 100%;
+    }
+
+    .translation-table-container {
+        max-height: 400px;
+    }
+
+    .translation-table th,
+    .translation-table td {
+        padding: 8px;
+        font-size: 0.85rem;
+    }
+
+    .review-bottom-actions {
+        flex-direction: column;
+    }
+
+    .review-bottom-actions .btn {
+        width: 100%;
+    }
+}
+
+/* 空状态 */
+.review-empty {
+    text-align: center;
+    padding: 40px 20px;
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.review-empty-icon {
+    font-size: 3rem;
+    margin-bottom: 10px;
+}
+
+/* 加载状态 */
+.review-loading {
+    text-align: center;
+    padding: 20px;
+}
+
+.review-loading-spinner {
+    display: inline-block;
+    width: 40px;
+    height: 40px;
+    border: 4px solid rgba(255, 255, 255, 0.3);
+    border-top-color: var(--primary-color);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* 翻译记忆建议 */
+.suggestions {
+    margin-top: 8px;
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    animation: fadeIn 0.3s ease;
+}
+
+.suggestion {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(99, 102, 241, 0.15));
+    border: 1px solid rgba(59, 130, 246, 0.3);
+    border-radius: 6px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    color: #3b82f6;
+    font-weight: 500;
+}
+
+.suggestion:hover {
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.25), rgba(99, 102, 241, 0.25));
+    border-color: rgba(59, 130, 246, 0.5);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2);
+}
+
+.suggestion:active {
+    transform: translateY(0);
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-5px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* 自动推荐状态 */
+.status-auto-applied {
+    background: rgba(139, 92, 246, 0.3);
+    color: #8b5cf6;
+    border: 1px solid rgba(139, 92, 246, 0.5);
+}
+
+/* 建议包装器 */
+.suggestion-wrapper {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    position: relative;
+}
+
+/* 删除记忆按钮 */
+.delete-memory-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    background: rgba(239, 68, 68, 0.2);
+    border: 1px solid rgba(239, 68, 68, 0.4);
+    border-radius: 50%;
+    color: #ef4444;
+    font-size: 14px;
+    line-height: 1;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    opacity: 0.7;
+}
+
+.delete-memory-btn:hover {
+    background: rgba(239, 68, 68, 0.4);
+    border-color: rgba(239, 68, 68, 0.6);
+    opacity: 1;
+    transform: scale(1.1);
+}
+
+.delete-memory-btn:active {
+    transform: scale(0.95);
+}
+
+/* 跳过翻译相关样式 */
+
+/* 跳过按钮 */
+.skip-btn {
+    padding: 4px 12px;
+    background: transparent;
+    border: 1px solid var(--text-light); /* 使用中性颜色 */
+    border-radius: 4px;
+    color: var(--text-light);
+    cursor: pointer;
+    font-size: 0.85rem;
+    transition: all 0.3s ease;
+    margin-left: 5px;
+    opacity: 0.8;
+}
+
+.skip-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    opacity: 1;
+}
+
+/* 恢复按钮 */
+.btn-secondary {
+    background: #6b7280 !important; /* 灰色 */
+    color: white !important;
+}
+
+.btn-secondary:hover {
+    background: #4b5563 !important;
+}
+
+/* 已跳过状态标签 */
+.status-skipped {
+    background: rgba(156, 163, 175, 0.3); /* 灰色背景 */
+    color: #9ca3af; /* 灰色文字 */
+    border: 1px solid rgba(156, 163, 175, 0.5);
+}
+
+/* 已跳过的输入框 */
+.translation-input.skipped {
+    background: rgba(0, 0, 0, 0.3); /* 更深的背景 */
+    color: rgba(255, 255, 255, 0.4); /* 变暗的文字 */
+    border-color: transparent;
+    text-decoration: line-through; /* 删除线 */
+    pointer-events: none; /* 禁用交互 */
+}
+
+/* 禁用状态的placeholder */
+.translation-input.skipped::placeholder {
+    color: rgba(255, 255, 255, 0.3);
+    text-decoration: none;
+}

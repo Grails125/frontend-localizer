@@ -1,0 +1,23 @@
+{
+  "name": "自定义UI词典",
+  "description": "测试用的自定义UI词汇翻译",
+  "version": "1.0.0",
+  "author": "测试用户",
+  "entries": {
+    "Submit": "提交表单",
+    "Cancel": "取消操作",
+    "Save": "保存数据",
+    "Reset": "重置表单",
+    "Edit": "编辑内容",
+    "Delete": "删除项目",
+    "Welcome": "欢迎光临",
+    "Features": "功能特性",
+    "Settings": "系统设置",
+    "Actions": "操作选项",
+    "Home": "首页",
+    "About": "关于我们",
+    "Contact": "联系方式",
+    "Username": "用户名称",
+    "Email": "电子邮箱"
+  }
+}

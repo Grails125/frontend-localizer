@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>前端代码汉化工具 - 增强版</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/review.css">
+    <link rel="stylesheet" href="css/dictionary-manager.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🌐 前端代码汉化工具</h1>
+            <p class="subtitle">自动将前端项目中的英文文本替换为中文 | 支持翻译审核</p>
+        </header>
+
+        <main>
+            <!-- 上传区域 -->
+            <section class="upload-section">
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-icon">📦</div>
+                    <h3>拖拽或点击上传文件</h3>
+                    <p>支持ZIP压缩包或单个文件（HTML、JS、CSS、JSON等）</p>
+                    <p class="file-limit">单个文件最大50MB | 支持多次上传</p>
+                    <input type="file" id="fileInput" accept=".zip,.html,.htm,.js,.jsx,.ts,.tsx,.css,.json,.vue" multiple hidden>
+                    <button class="btn btn-primary" id="selectFileBtn">选择文件</button>
+                </div>
+                <div class="file-info" id="fileInfo">
+                    <h4>已上传文件</h4>
+                    <div class="file-list" id="fileList"></div>
+                </div>
+            </section>
+
+            <!-- 翻译模式选择 -->
+            <section class="config-section">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                    <h3>⚙️ 翻译配置</h3>
+                    <button class="btn btn-secondary" id="dictionaryManagerBtn" style="margin: 0;">
+                        <span>📚 词典管理</span>
+                    </button>
+                </div>
+                <div class="mode-selector">
+                    <label class="radio-option">
+                        <input type="radio" name="translateMode" value="dictionary" checked>
+                        <span>内置字典翻译</span>
+                        <small>使用预设的常用UI词汇翻译</small>
+                    </label>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <label class="radio-option" style="flex: 1;">
+                            <input type="radio" name="translateMode" value="ai">
+                            <span>AI 翻译 (LLM)</span>
+                            <small>使用 OpenAI/Gemini/Claude 等大模型进行翻译</small>
+                        </label>
+                        <button id="openAiConfigBtn" class="btn btn-sm btn-secondary hidden" style="margin-left: 10px;">⚙️ 配置</button>
+                    </div>
+                </div>
+
+                <!-- API配置区域已移至弹窗 -->
+            </section>
+
+            <!-- 处理按钮 -->
+            <section class="action-section">
+                <button class="btn btn-large btn-success" id="processBtn" disabled>
+                    <span>开始汉化</span>
+                </button>
+                <button class="btn btn-large btn-danger hidden" id="stopBtn">
+                    <span>⏹ 停止汉化</span>
+                </button>
+            </section>
+
+            <!-- 进度显示 -->
+            <section class="progress-section hidden" id="progressSection">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <p class="progress-text" id="progressText">准备中...</p>
+            </section>
+
+            <!-- 翻译审核界面 -->
+            <section class="review-section hidden" id="reviewSection">
+                <h3>📝 翻译审核</h3>
+                <div class="review-controls">
+                    <div class="review-stats">
+                        <span>总计: <strong id="reviewTotal">0</strong></span>
+                        <span>已翻译: <strong id="reviewTranslated">0</strong></span>
+                        <span>未翻译: <strong id="reviewUntranslated">0</strong></span>
+                        <span>已编辑: <strong id="reviewEdited">0</strong></span>
+                    </div>
+                    <div class="review-actions">
+                        <input type="text" id="reviewSearch" placeholder="搜索原文或译文..." class="review-search">
+                        <select id="reviewFilter" class="review-filter">
+                            <option value="all">全部</option>
+                            <option value="translated">已翻译</option>
+                            <option value="untranslated">未翻译</option>
+                            <option value="edited">已编辑</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="translation-table-container">
+                    <table class="translation-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 40%">原文</th>
+                                <th style="width: 40%">译文</th>
+                                <th style="width: 10%">状态</th>
+                                <th style="width: 10%">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="translationTableBody">
+                            <!-- 动态生成 -->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="review-bottom-actions">
+                    <button class="btn btn-primary" id="exportCSVBtn">导出CSV</button>
+                    <button class="btn btn-primary" id="exportJSONBtn">导出JSON</button>
+                    <button class="btn btn-primary" id="exportTXTBtn">导出TXT</button>
+                    <button class="btn btn-success btn-large" id="applyReviewBtn">下载ZIP</button>
+                </div>
+            </section>
+
+            <!-- 结果统计 -->
+            <section class="result-section hidden" id="resultSection">
+                <h3>✅ 处理完成</h3>
+                <div class="stats">
+                    <div class="stat-item">
+                        <span class="stat-label">处理文件数</span>
+                        <span class="stat-value" id="filesProcessed">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">翻译条目数</span>
+                        <span class="stat-value" id="translationsCount">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">耗时</span>
+                        <span class="stat-value" id="timeElapsed">0s</span>
+                    </div>
+                </div>
+                <button class="btn btn-large btn-download" id="downloadBtn">
+                    <span>📥 下载汉化包</span>
+                </button>
+            </section>
+        </main>
+
+        <!-- 词典管理模态框 -->
+        <div id="dictionaryModal" class="dictionary-modal">
+            <div class="dictionary-manager">
+                <div class="dictionary-header">
+                    <h2>📚 词典管理</h2>
+                    <button class="close-btn" id="closeDictModal">×</button>
+                </div>
+                
+                <div class="dictionary-body">
+                    <!-- 左侧：词典列表 -->
+                    <div class="dictionary-list">
+                        <div class="list-header">
+                            <h3>已加载词典 (<span id="dictCount">0</span>)</h3>
+                            <button id="addDictBtn" class="btn-small">+ 添加</button>
+                        </div>
+                        <div id="dictionaryItems" class="dict-items">
+                            <!-- 词典卡片将在这里动态生成 -->
+                        </div>
+                    </div>
+                    
+                    <!-- 右侧：词典详情/添加表单 -->
+                    <div class="dictionary-detail">
+                        <!-- 空状态 -->
+                        <div id="emptyState" class="empty-state">
+                            <div class="empty-state-icon">📖</div>
+                            <div class="empty-state-text">选择一个词典查看详情</div>
+                        </div>
+
+                        <!-- 详情视图 -->
+                        <div id="detailView" class="detail-view">
+                            <!-- 详情内容将在这里动态生成 -->
+                        </div>
+                        
+                        <!-- 添加表单 -->
+                        <div id="addForm" class="add-form">
+                            <h3>添加词典</h3>
+                            
+                            <div class="tabs">
+                                <button class="tab active" data-tab="file">从文件</button>
+                                <button class="tab" data-tab="url">从URL</button>
+                                <button class="tab" data-tab="manual">手动创建</button>
+                            </div>
+                            
+                            <!-- 从文件添加 -->
+                            <div id="tabFile" class="tab-content active">
+                                <div class="form-group">
+                                    <label>选择JSON文件</label>
+                                    <div class="file-input-wrapper">
+                                        <label for="dictFileInput" class="file-input-label">选择文件</label>
+                                        <input type="file" id="dictFileInput" accept=".json">
+                                        <span class="file-name" id="fileName">未选择文件</span>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <button class="btn btn-primary" id="uploadDictBtn">上传并添加</button>
+                                    <button class="btn btn-secondary" id="cancelAddBtn">取消</button>
+                                </div>
+                            </div>
+                            
+                            <!-- 从URL添加 -->
+                            <div id="tabUrl" class="tab-content">
+                                <div class="form-group">
+                                    <label>词典URL</label>
+                                    <input type="url" id="dictUrl" placeholder="https://example.com/dictionary.json">
+                                </div>
+                                <div class="form-group">
+                                    <button class="btn btn-primary" id="loadUrlBtn">加载</button>
+                                    <button class="btn btn-secondary" id="cancelUrlBtn">取消</button>
+                                </div>
+                            </div>
+                            
+                            <!-- 手动创建 -->
+                            <div id="tabManual" class="tab-content">
+                                <div class="form-group">
+                                    <label>词典名称</label>
+                                    <input type="text" id="dictName" placeholder="例如：技术术语">
+                                </div>
+                                <div class="form-group">
+                                    <label>描述</label>
+                                    <textarea id="dictDesc" placeholder="简要描述这个词典的用途"></textarea>
+                                </div>
+                                <div class="form-group">
+                                    <label>词条（JSON格式）</label>
+                                    <textarea id="dictEntries" placeholder='{"Source": "Target", "Hello": "你好"}' rows="10"></textarea>
+                                </div>
+                                <div class="form-group">
+                                    <button class="btn btn-primary" id="createDictBtn">创建</button>
+                                    <button class="btn btn-secondary" id="cancelManualBtn">取消</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>基于 JSZip 和腾讯翻译API | 纯前端实现，数据不上传 | 支持翻译审核</p>
+        </footer>
+    </div>
+
+    <div id="aiConfigModal" class="modal">
+        <div class="modal-content" style="max-width: 800px;">
+            <div class="modal-header">
+                <h2>⚙️ AI 翻译配置</h2>
+                <span class="close-modal" id="closeAiConfigBtn">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="config-tabs">
+                    <button class="tab active" data-tab="api-settings">API 设置</button>
+                    <button class="tab" data-tab="prompt-settings">提示词管理</button>
+                </div>
+
+                <!-- API 设置视图 -->
+                <div id="tab-api-settings" class="tab-pane active">
+                    <div class="input-group">
+                        <label>协议类型</label>
+                        <select id="aiProtocol" class="form-control" onchange="localizer.updateAiSettingsPlaceholder()">
+                            <option value="openai">OpenAI 协议 (通用)</option>
+                            <option value="anthropic">Anthropic 协议</option>
+                            <option value="gemini">Gemini 协议</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>Base URL</label>
+                        <input type="text" id="aiBaseUrl" class="form-control" placeholder="例如: http://127.0.0.1:8045/v1" value="http://127.0.0.1:8045/v1">
+                    </div>
+                    <div class="input-group">
+                        <label>API Key</label>
+                        <input type="password" id="aiApiKey" class="form-control" placeholder="sk-..." value="sk-5c2c88c23ca343ef9dbe8c10c98077c2">
+                    </div>
+                    <div class="input-group">
+                        <label>模型名称</label>
+                        <input type="text" id="aiModel" class="form-control" list="aiModelList" placeholder="选择或输入模型..." value="gemini-3-flash">
+                        <datalist id="aiModelList">
+                            <option value="gemini-3-flash">Gemini 3 Flash (极速预览)</option>
+                            <option value="gemini-3-pro-high">Gemini 3 Pro High (最强推理)</option>
+                            <option value="gemini-3-pro-low">Gemini 3 Pro Low (轻量极速)</option>
+                            <option value="gemini-3-pro-image">Gemini 3 Pro Image (图片生成)</option>
+                            <option value="gemini-2.5-flash">Gemini 2.5 Flash (极速响应)</option>
+                            <option value="gemini-2.5-flash-lite">Gemini 2.5 Flash Lite (轻量极速)</option>
+                            <option value="gemini-2.5-pro">Gemini 2.5 Pro (经典版)</option>
+                            <option value="gemini-2.5-flash-thinking">Gemini 2.5 Flash Thinking (思维链)</option>
+                            <option value="claude-sonnet-4-5">Claude 4.5 Sonnet (代码推理)</option>
+                            <option value="claude-sonnet-4-5-thinking">Claude 4.5 Sonnet Thinking (思维链)</option>
+                            <option value="claude-opus-4-5-thinking">Claude 4.5 Opus Thinking (最强思维)</option>
+                        </datalist>
+                    </div>
+                    
+                    <div class="divider"></div>
+
+                    <div class="input-group">
+                        <label>当前提示词模板</label>
+                        <select id="currentPromptId" class="form-control">
+                            <!-- 动态加载 -->
+                        </select>
+                        <div class="prompt-preview" id="promptPreview"></div>
+                    </div>
+
+                    <div class="input-group checkbox-group">
+                        <label>
+                            <input type="checkbox" id="aiFullFile">
+                            <span>启用全文件上下文翻译 (实验性)</span>
+                        </label>
+                        <small style="display: block; color: #666; margin-top: 5px;">直接将整个文件发送给 AI 翻译，保持原有结构。适用于复杂上下文，但消耗 Token 较多。</small>
+                    </div>
+                </div>
+
+                <!-- 提示词管理视图 -->
+                <div id="tab-prompt-settings" class="tab-pane">
+                    <div class="prompt-manager-layout">
+                        <div class="prompt-list-sidebar">
+                            <div class="list-header">
+                                <span>模板列表</span>
+                                <button class="btn btn-sm btn-success" id="newPromptBtn">+ 新建</button>
+                            </div>
+                            <div class="prompt-list" id="promptList">
+                                <!-- 动态加载 -->
+                            </div>
+                        </div>
+                        <div class="prompt-editor-main">
+                            <div class="input-group">
+                                <label>模板名称</label>
+                                <input type="text" id="editPromptName" class="form-control">
+                            </div>
+                            <div class="input-group">
+                                <label>描述</label>
+                                <input type="text" id="editPromptDesc" class="form-control">
+                            </div>
+                            <div class="input-group" style="flex: 1; display: flex; flex-direction: column;">
+                                <label>提示词内容 (可用变量: {text}, {filename})</label>
+                                <textarea id="editPromptContent" class="form-control" style="flex: 1; min-height: 200px; font-family: monospace;"></textarea>
+                            </div>
+                            <div class="editor-actions">
+                                <button class="btn btn-primary" id="savePromptBtn">保存</button>
+                                <button class="btn btn-danger" id="deletePromptBtn">删除</button>
+                                <span id="promptMsg" class="msg"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <div class="api-notice" style="flex: 1; text-align: left; margin: 0;">
+                    <span>💡</span> 推荐使用 Antigravity 代理 (http://127.0.0.1:8045)
+                </div>
+                <button class="btn btn-primary" id="saveAiConfigBtn">完成配置</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="lib/jszip.min.js"></script>
+    <script src="js/dictionary.js"></script>
+    <script src="js/dictionary-loader.js"></script>
+    <script src="js/prompt-manager.js"></script>
+    <script src="js/translator.js"></script>
+    <script src="js/translation-review.js"></script>
+    <script src="js/translation-memory.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
